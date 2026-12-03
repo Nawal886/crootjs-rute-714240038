@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "mongodb": "^7.7.0"
+    "mogodb": "^0.0.1-security",
+    "mongodb": "^7.9.1"
   }
 }
