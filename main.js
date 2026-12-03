@@ -23,16 +23,38 @@ import {
   
     const data = response.data;
   
+    const isRute = (feature) =>
+      feature.geometry?.type === "LineString" &&
+      (
+        feature.properties?.nama === "perjalanan" ||
+        feature.properties?.keterangan === "dari kos ke kampus"
+      );
+  
+    // Tampilkan fitur area kampus (Polygon, Point, dan LineString selain rute).
+    const kampus = {
+      type: "FeatureCollection",
+      features: data.features.filter((feature) => !isRute(feature))
+    };
+  
+    if (kampus.features.length > 0) {
+      addGeoJSON("peta", kampus, {
+        style: {
+          stroke: "#1d4ed8",
+          strokeWidth: 2,
+          fill: "#3b82f6",
+          fillOpacity: 0.25
+        },
+        popup: (feature) =>
+          feature.properties?.nama ||
+          feature.properties?.Gedung ||
+          "Area Kampus"
+      });
+    }
+  
     // Ambil hanya Polyline perjalanan kos ke kampus.
     const rute = {
       type: "FeatureCollection",
-      features: data.features.filter((feature) =>
-        feature.geometry?.type === "LineString" &&
-        (
-          feature.properties?.nama === "perjalanan" ||
-          feature.properties?.keterangan === "dari kos ke kampus"
-        )
-      )
+      features: data.features.filter(isRute)
     };
   
     if (rute.features.length === 0) {
@@ -49,8 +71,8 @@ import {
       popup: () => "Rute dari kos ke kampus"
     });
   
-    fitMap("peta", rute);
+    fitMap("peta", data);
   
-    setInner("status", "Polyline rute kos ke kampus berhasil ditampilkan!");
+    setInner("status", "Rute kos ke kampus dan area kampus berhasil ditampilkan!");
   });
   
